@@ -1,0 +1,31 @@
+@startuml 07_state_detector
+title State machine – detector.c (IMU 100 Hz, ngưỡng từ dashcam.ini)
+
+[*] --> CALIBRATING
+state CALIBRATING : mỗi mẫu: cộng dồn a\nsau N = calib_s × rate mẫu: g0 = trung bình
+CALIBRATING --> IDLE : đủ N mẫu
+
+state IDLE : mỗi mẫu: (đứng yên → g0 cập nhật chậm)\na_dyn = a − g0, ΔV = |Σ a_dyn| trong 150 ms\nlong_f = lọc IIR(a_long)
+state BRAKE_CANDIDATE : entry / t_cand = t
+state EVENT : entry / phát event_t\n(t, loại, đỉnh g)
+state COOLDOWN : entry / t_cool = t
+
+IDLE --> EVENT : ΔV ≥ 8 km/h trong 150 ms\n(EDR, 49 CFR 563) [kind = crash]  (đi thẳng)
+IDLE --> BRAKE_CANDIDATE : long_f < −0.45 g\n(Simons-Morton 2012)
+BRAKE_CANDIDATE --> IDLE : long_f ≥ brake_g
+BRAKE_CANDIDATE --> EVENT : ΔV ≥ 8 km/h\n[kind = crash]
+BRAKE_CANDIDATE --> EVENT : t − t_cand ≥ brake_min (300 ms)\n[kind = brake]
+EVENT --> COOLDOWN : (tức thời)
+COOLDOWN --> COOLDOWN : ΔV ≥ 8 km/h\n/ t_cool = t (gộp, merged++)
+COOLDOWN --> IDLE : t − t_cool ≥ cooldown (10 s)
+
+note right of COOLDOWN
+  Va chạm trong cooldown được gộp;
+  eventclip.c kéo dài clip đang ghi.
+end note
+note bottom of CALIBRATING
+  Cùng một file detector.c chạy trên Pi,
+  trong mô hình SystemC và test laptop;
+  Stateflow dựng lại đúng các chuyển trạng thái này.
+end note
+@enduml

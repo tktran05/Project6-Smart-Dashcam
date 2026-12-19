@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1116">
+  <title>Smart Dashcam</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="rec" id="rec-dot" title="Trạng thái ghi"></span>
+      <h1>Smart Dashcam</h1>
+      <span class="badge hidden" id="badge-demo">DEMO</span>
+      <span class="badge hidden" id="badge-replay">GPS phát lại</span>
+    </div>
+    <div class="clock" id="clock">--:--:--</div>
+  </header>
+
+  <main>
+    <!-- Trạng thái hệ thống -->
+    <section class="stats" aria-label="Trạng thái">
+      <div class="stat"><span class="k">Ghi hình</span><span class="v" id="s-rec">–</span><span class="d" id="s-rec-d"></span></div>
+      <div class="stat"><span class="k">IMU</span><span class="v" id="s-imu">–</span><span class="d" id="s-imu-d"></span></div>
+      <div class="stat"><span class="k">GPS</span><span class="v" id="s-gps">–</span><span class="d" id="s-gps-d"></span></div>
+      <div class="stat"><span class="k">Thẻ nhớ</span><span class="v" id="s-sd">–</span><span class="d" id="s-sd-d"></span></div>
+      <div class="stat"><span class="k">Đồng hồ</span><span class="v" id="s-clk">–</span><span class="d" id="s-clk-d"></span></div>
+      <div class="stat"><span class="k">CPU Pi</span><span class="v" id="s-cpu">–</span><span class="d" id="s-cpu-d"></span></div>
+    </section>
+
+    <!-- Trình phát -->
+    <section class="player hidden" id="player" aria-label="Trình phát video">
+      <div class="player-bar">
+        <div>
+          <div class="player-title" id="p-title"></div>
+          <div class="player-meta" id="p-meta"></div>
+        </div>
+        <button class="btn ghost" id="p-close" aria-label="Đóng trình phát">Đóng</button>
+      </div>
+      <div class="video-wrap">
+        <video id="video" controls playsinline preload="metadata"></video>
+        <div class="loading hidden" id="p-loading">Đang chuẩn bị video…</div>
+      </div>
+    </section>
+
+    <!-- Danh sách -->
+    <section class="lists">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" role="tab" data-tab="events">Clip sự kiện <span class="count" id="n-events">0</span></button>
+        <button class="tab" role="tab" data-tab="loop">Ghi vòng lặp <span class="count" id="n-loop">0</span></button>
+      </nav>
+
+      <div class="panel" id="tab-events">
+        <p class="hint">Tự lưu khi phát hiện va chạm hoặc phanh gấp: <b id="h-pre">15</b> s trước và <b id="h-post">15</b> s sau sự kiện. Không bao giờ bị xóa tự động.</p>
+        <ul class="rows" id="events"><li class="empty">Đang tải…</li></ul>
+      </div>
+
+      <div class="panel hidden" id="tab-loop">
+        <p class="hint">Ghi liên tục, mỗi đoạn <b id="h-seg">60</b> s. Khi thẻ gần đầy, đoạn cũ nhất tự xóa.</p>
+        <ul class="rows" id="segments"><li class="empty">Đang tải…</li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+  <script src="app.js"></script>
+</body>
+</html>

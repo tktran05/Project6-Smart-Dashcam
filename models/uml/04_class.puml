@@ -1,0 +1,116 @@
+@startuml 04_class
+title Smart Dashcam – Sơ đồ module / struct C (v2)
+skinparam classAttributeIconSize 0
+hide empty members
+hide circle
+skinparam class {
+  BackgroundColor<<struct>> #FFFFFF
+  BackgroundColor<<module>> #F2F6FF
+}
+
+class detector_params_t <<struct>> {
+  rate_hz, calib_s : double
+  crash_g, brake_g : double
+  brake_min_s, lpf_alpha, cooldown_s : double
+  long_axis, long_sign : int
+}
+
+enum det_state_t {
+  DET_IDLE
+  DET_BRAKE_CANDIDATE
+  DET_EVENT
+  DET_COOLDOWN
+}
+
+class detector_t <<struct>> {
+  p : detector_params_t
+  state : det_state_t
+  g0[3] : double
+  mag, long_f : double
+  t_cand, t_cool : double
+  events, merged : unsigned
+}
+
+class event_t <<struct>> {
+  t, onset, peak_g : double
+  kind : evt_kind_t (CRASH / BRAKE)
+}
+
+class "detector.c" as DETC <<module>> {
+  + detector_init(d, params)
+  + detector_update(d, t, ax, ay, az, *ev) : int
+}
+
+class config_t <<struct>> {
+  imu_bus, imu_addr, imu_range_g : int
+  det : detector_params_t
+  pre_s, post_s : double
+  segment_s, fps, bitrate : int
+  data_dir, gps_device : char[]
+}
+
+class "config.c" as CFGC <<module>> {
+  + config_defaults(c)
+  + config_load(c, path) : int
+}
+
+class imu_sample_t <<struct>> {
+  acc[3] : double (g)
+  gyro[3] : double (°/s)
+  temp_c : double
+}
+
+class "imu.c" as IMUC <<module>> {
+  + imu_open(imu, bus, addr, range_g, dlpf) : int
+  + imu_read(imu, *sample) : int
+}
+
+class frame_t <<struct>> {
+  data : uint8_t*
+  size : size_t
+  t_mono : double
+  keyframe : bool
+}
+
+class ringbuf_t <<struct>> {
+  frames[] : frame_t
+  head, count, capacity : int
+  lock : pthread_mutex_t
+}
+
+class "ringbuf.c" as RBC <<module>> {
+  + ringbuf_push(rb, frame)
+  + ringbuf_find_keyframe(rb, t) : int
+}
+
+class gps_fix_t <<struct>> {
+  valid : bool
+  lat, lon : double
+  speed_kmh : double
+  sats : int
+  utc : time_t
+}
+
+class "gps.c" as GPSC <<module>> {
+  + gps_open(dev, baud) : int
+  + gps_poll(*fix) : int
+}
+
+class "timeutil.c" as TUC <<module>> {
+  + mono_now() : double
+  + mono_sleep_until(t)
+  + real_time_str(buf, n, fmt)
+  + rtc_temperature(*c) : int
+}
+
+detector_t *-- detector_params_t
+detector_t --> det_state_t
+DETC ..> detector_t
+DETC ..> event_t : tạo
+config_t *-- detector_params_t
+CFGC ..> config_t
+IMUC ..> imu_sample_t
+ringbuf_t *-- "n" frame_t
+RBC ..> ringbuf_t
+GPSC ..> gps_fix_t
+@enduml

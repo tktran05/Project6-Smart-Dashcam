@@ -1,0 +1,23 @@
+@startuml 08_activity_rotation
+title Activity – storage.c: xoay vòng FIFO segment (mỗi 5 s)
+
+start
+:Đọc dung lượng thẻ và danh sách loop/;
+partition "loop/ (segment)" {
+  if (loop/ vượt giới hạn\nhoặc thẻ trống < ngưỡng thấp?) then (có)
+    :Liệt kê seg_*.ts, sắp theo tên (= thời gian);
+    :Bỏ file mới nhất (đang ghi);
+    while (chưa đạt ngưỡng cao\nvà còn file?) is (đúng)
+      :Xóa segment CŨ NHẤT;
+      :Ghi log "xoay vòng: xóa ...";
+    endwhile (đạt)
+  else (không)
+  endif
+}
+note right
+  Chế độ demo: segment 10 s, giữ 10 file.
+  Clip sự kiện nằm ở events/ và
+  không bao giờ bị xóa tự động.
+end note
+stop
+@enduml

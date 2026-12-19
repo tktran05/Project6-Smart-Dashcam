@@ -1,0 +1,44 @@
+@startuml 01_usecase
+title Smart Dashcam – Use case diagram (v2, chương trình C)
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor<<optional>> #EEEEEE
+  BorderColor<<optional>> #999999
+}
+
+actor "Người dùng\n(cắm nguồn thiết bị)" as Driver
+actor "Người xem clip\n(điện thoại / laptop)" as Viewer
+actor "Cảm biến IMU\n(MPU-6050)" as IMU <<device>>
+actor "GPS\n(NEO-6M)" as GPS <<device>>
+actor "Đồng hồ RTC\n(DS3231)" as RTC <<device>>
+
+rectangle "Smart Dashcam (Raspberry Pi 4)" {
+  usecase "Cắm nguồn –\ntự động quay" as UC1
+  usecase "Ghi video vòng lặp\n(segment 60 s)" as UC2
+  usecase "Xoay vòng FIFO\n(xóa segment cũ nhất)" as UC3
+  usecase "Tự phát hiện va chạm /\nphanh gấp" as UC4
+  usecase "Lưu clip sự kiện\n(15 s trước + 15 s sau)" as UC5
+  usecase "In giờ, tốc độ, tọa độ\nlên clip khi xuất" as UC7
+  usecase "Duyệt / xem / tải clip" as UC9
+  usecase "Xem trạng thái hệ thống" as UC10
+  usecase "Giữ giờ đúng\nkhi mất điện / mất mạng" as UC11
+  usecase "Xem live camera\n(mở rộng tùy chọn)" as UC8 <<optional>>
+}
+
+Driver --> UC1
+Viewer --> UC9
+Viewer --> UC10
+Viewer ..> UC8
+
+UC1 ..> UC2 : <<include>>
+UC2 ..> UC3 : <<include>>
+UC4 ..> UC5 : <<include>>
+UC5 ..> UC7 : <<include>>
+
+IMU --> UC4
+GPS --> UC7
+RTC --> UC11
+UC11 ..> UC5 : <<extend>>\n(tên file, giờ trên clip)
+@enduml

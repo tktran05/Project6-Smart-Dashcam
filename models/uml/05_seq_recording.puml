@@ -1,0 +1,44 @@
+@startuml 05_seq_recording
+title Sequence – Khởi động và ghi vòng lặp (v2)
+autonumber
+participant "systemd" as U
+participant "main.c" as M
+participant "rpicam-vid\n(HW H.264)" as C
+participant "recorder.c" as R
+participant "ffmpeg\n(segment)" as F
+participant "ringbuf.c" as RB
+participant "storage.c" as S
+database "loop/" as D
+
+U -> M : khởi động (dashcam.ini)
+M -> F : fork/exec ffmpeg -f h264 -i - -c copy\n-f segment -segment_time 60 seg_%Y%m%d_%H%M%S.ts
+M -> C : fork/exec rpicam-vid -t 0 --codec h264 --inline\n--intra 30 1080p30 8 Mbps -o -
+M -> R : tạo luồng đọc stdout
+
+loop mỗi khung hình (33 ms)
+  C -> R : byte H.264 (stdout)
+  R -> R : tìm 00 00 01, gom NAL → khung\n(IDR = keyframe, SPS/PPS), gắn mốc monotonic
+  R -> F : ghi nguyên luồng (stdin)
+  R -> RB : push(khung) – giữ 15 s gần nhất
+end
+
+loop mỗi 60 s (tại keyframe)
+  F -> D : đóng seg_N.ts, mở seg_N+1.ts
+end
+
+loop định kỳ
+  M -> S : kiểm tra dung lượng
+  alt loop/ vượt giới hạn hoặc thẻ trống < ngưỡng thấp
+    S -> D : xóa segment CŨ NHẤT (FIFO)\nđến khi đạt ngưỡng cao
+  end
+end
+
+alt rpicam-vid hoặc ffmpeg chết
+  R -> M : báo lỗi tiến trình con
+  M -> C : khởi động lại
+end
+
+U -> M : SIGTERM
+M -> C : dừng
+M -> F : đóng stdin → ffmpeg ghi nốt segment cuối
+@enduml

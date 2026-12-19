@@ -1,0 +1,47 @@
+@startuml 06_seq_event
+title Sequence – Phát hiện sự kiện và tạo clip (v2: bộ đệm vòng trong RAM)
+autonumber
+participant "MPU-6050" as IMU
+participant "imu.c\n(luồng 100 Hz)" as IR
+participant "detector.c" as DET
+participant "eventclip.c" as EC
+participant "ringbuf.c" as RB
+participant "recorder.c" as R
+participant "exporter.c" as EXP
+participant "telemetry.c" as TEL
+database "events/" as E
+participant "web.c" as W
+actor "Trình duyệt" as B
+
+loop mỗi 10 ms (clock_nanosleep)
+  IR -> IMU : đọc 14 byte từ 0x3B (I²C)
+  IMU --> IR : gia tốc, con quay, nhiệt độ
+  IR -> DET : detector_update(t, ax, ay, az)
+end
+
+note over DET : |a_dyn| = 3.1 g > 2.5 g\nIDLE → EVENT (crash) → COOLDOWN
+DET -> EC : sự kiện (t, crash, 3.1 g)
+EC -> RB : tìm keyframe ≤ t − 15 s
+RB --> EC : chỉ số khung
+EC -> E : ghi NGAY SPS/PPS + 15 s khung đã đệm\n→ evt_YYYYmmdd_HHMMSS.h264
+
+loop đến t + 15 s
+  R -> EC : khung mới
+  EC -> E : ghi tiếp
+  opt sự kiện mới trong lúc ghi
+    DET -> EC : sự kiện (t')
+    EC -> EC : kéo dài đến t' + 15 s
+  end
+end
+
+EC -> EXP : clip .h264 xong
+EXP -> TEL : telemetry [t − 15 s, t + 15 s]
+TEL --> EXP : giờ, km/h, tọa độ mỗi giây
+EXP -> EXP : tạo phụ đề .ass
+EXP -> E : nice 19 ffmpeg -readrate 1 -vf scale=1280:720,ass\n-c:v h264_v4l2m2m +faststart → evt_*.mp4 + .gpx + .json
+
+B -> W : GET /api/events (định kỳ)
+W --> B : clip mới hiện trong danh sách
+B -> W : GET /events/evt_*.mp4 (Range)
+W --> B : 206 Partial Content (xem, tua)
+@enduml

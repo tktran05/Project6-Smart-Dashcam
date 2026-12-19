@@ -1,0 +1,57 @@
+@startuml 03_component
+title Smart Dashcam – Component diagram (chương trình dashcam, C11)
+skinparam component {
+  BackgroundColor<<done>> #DDF5E3
+  BackgroundColor<<shared>> #DCE8FF
+  BackgroundColor<<done>> #E8F0D0
+}
+legend right
+  <back:#DCE8FF> dùng chung: thiết bị + mô hình SystemC </back>
+  <back:#DDF5E3> module của chương trình dashcam </back>
+endlegend
+
+package "Tiến trình dashcam (C11, pthread)" {
+  component "main.c\nkhởi tạo, luồng, dừng an toàn" as MAIN <<done>>
+  component "config.c (+ inih)\nđọc dashcam.ini" as CFG <<shared>>
+  component "imu.c\nMPU-6050, i2c-dev, 100 Hz" as IMU <<done>>
+  component "detector.c\nlọc + máy trạng thái" as DET <<shared>>
+  component "timeutil.c\nmonotonic / giờ thực / RTC" as TU <<done>>
+  component "recorder.c\ntách NAL → khung" as REC <<done>>
+  component "ringbuf.c\n18 s khung trong RAM (pre + 3 s)" as RB <<done>>
+  component "eventclip.c\nghi phần đệm + 15 s sau" as EC <<done>>
+  component "storage.c\nxoay vòng FIFO segment" as STO <<done>>
+  component "gps.c\nNMEA → vị trí, tốc độ (+ phát lại log)" as GPS <<done>>
+  component "telemetry.c\n1 Hz: giờ, km/h, tọa độ, đỉnh g" as TEL <<done>>
+  component "exporter.c\nphụ đề ASS → MP4 (HW) + GPX + JSON" as EXP <<done>>
+  component "web.c (Mongoose)\n/api/*, file MP4 (Range)" as WEB <<done>>
+}
+
+component "rpicam-vid\n(HW H.264)" as RPI
+component "ffmpeg\n(-f segment, -c copy)" as FF
+component "ffmpeg (nice 19)\nass 720p + h264_v4l2m2m" as FF2
+folder "loop/\nseg_*.ts" as LOOP
+folder "events/\nevt_*.mp4 / .gpx / .json" as EV
+file "dashcam.ini" as INI
+folder "web/static\nindex.html, app.js" as STATIC
+
+MAIN --> CFG
+CFG ..> INI
+RPI --> REC : H.264 (stdout)
+REC --> FF : luồng H.264 (stdin)
+FF --> LOOP : segment 60 s
+REC --> RB : khung + mốc thời gian + cờ keyframe
+IMU --> DET : ax, ay, az @100 Hz
+DET --> EC : sự kiện (t, loại, đỉnh g)
+EC --> RB : lấy khung từ keyframe ≤ t − 15 s
+EC --> EXP : evt_*.h264 xong
+GPS --> TEL
+IMU --> TEL
+TU --> TEL : giờ thực
+TEL --> EXP : telemetry trong khoảng clip
+EXP --> FF2
+FF2 --> EV
+STO --> LOOP : xóa cũ nhất
+WEB --> EV : xem / tải (hỗ trợ tua)
+WEB --> LOOP : liệt kê
+WEB --> STATIC
+@enduml

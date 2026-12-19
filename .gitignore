@@ -1,0 +1,10 @@
+build/
+models/uml/out/
+models/systemc/dashcam_model
+models/systemc/*.o
+models/systemc/*.txt
+models/systemc/*.csv
+models/systemc/*.vcd
+models/simulink/*.slx
+models/simulink/*.png
+models/simulink/*_result*.csv

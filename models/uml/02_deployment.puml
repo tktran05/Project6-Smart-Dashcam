@@ -1,0 +1,34 @@
+@startuml 02_deployment
+title Smart Dashcam – Deployment diagram (v2: phần cứng, tiến trình, giao tiếp)
+
+node "Raspberry Pi 4 (4 GB)\nRaspberry Pi OS Lite 64-bit (Trixie)" as Pi {
+  component "VideoCore VI\nISP + HW H.264 encoder" as VC
+  component "dashcam\n(chương trình C, pthread)" as APP
+  component "rpicam-vid\n(tiến trình con)" as RPI
+  component "ffmpeg\n(tiến trình con)" as FF
+  database "microSD 64 GB\n~/dashcam_data/{loop,events}" as SD
+  file "config/dashcam.ini" as INI
+  APP --> RPI : khởi chạy, đọc H.264 (stdout)
+  RPI --> VC
+  APP --> FF : H.264 (stdin) /\nxuất MP4 (h264_v4l2m2m)
+  FF --> SD
+  APP --> SD
+  APP ..> INI
+}
+
+node "Camera Module v2\n(Sony IMX219)" as Cam
+node "MPU-6050 (GY-521)\nI²C 0x68 (AD0 để trống)" as IMU
+node "DS3231 (ZS-042)\nI²C 0x68 + EEPROM 0x57" as RTC
+node "GPS NEO-6M\nNMEA 9600 baud" as GPS
+node "Sạc dự phòng\n5 V / 3 A" as PSU
+node "Điện thoại / Laptop\n(trình duyệt)" as Client
+node "Laptop phát triển\n(cross-compile aarch64)" as Dev
+
+Cam  -down-> Pi : CSI-2 (cổng CAMERA)
+IMU  --> Pi : I²C bus 1\n(pin 3 SDA, pin 5 SCL, 3.3 V pin 1)
+RTC  --> Pi : I²C bus thứ hai (i2c-gpio)\n(pin 16 GPIO23 SDA, pin 18 GPIO24 SCL, 3.3 V pin 17)
+GPS  --> Pi : UART /dev/serial0\n(GPS TX → pin 10 RXD, GPS RX ← pin 8 TXD, 5 V pin 4)
+PSU  --> Pi : USB-C 5 V
+Client --> Pi : Wi-Fi\nHTTP :8000 (clip browser – Mongoose)
+Dev --> Pi : SSH / rsync\n(chép chương trình đã biên dịch)
+@enduml

@@ -1,0 +1,18 @@
+# Tắt hẳn bộ điều khiển USB (VL805, PCIe 0000:01:00.0) của Pi 4.
+# Lý do: 4 cổng USB đã hỏng; nguồn cổng đã bị ngắt (uhubctl báo "off") nhưng mạch báo
+# quá dòng vẫn bắn ~10 lần/giây vào nhật ký. Gỡ thiết bị PCIe này thì hết báo lỗi.
+# Không ảnh hưởng camera, Wi-Fi, SSH, GPIO. Khởi động lại mà không bật dịch vụ là có lại USB.
+# Cài:  sudo cp ~/smart-dashcam/systemd/usb-power-off.service /etc/systemd/system/
+#       sudo systemctl daemon-reload && sudo systemctl enable --now usb-power-off
+# Bỏ:   sudo systemctl disable usb-power-off && sudo reboot
+[Unit]
+Description=Disable the broken USB controller (VL805)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'test -e /sys/bus/pci/devices/0000:01:00.0/remove && echo 1 > /sys/bus/pci/devices/0000:01:00.0/remove || true'
+
+[Install]
+WantedBy=multi-user.target

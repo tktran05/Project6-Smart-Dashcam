@@ -1,0 +1,23 @@
+@startuml 09_state_eventclip
+title State machine – eventclip.c (ghi clip sự kiện từ bộ đệm vòng)
+
+[*] --> IDLE
+
+state IDLE : chờ sự kiện từ detector.c
+state DUMPING_PRE : entry / k = keyframe ≤ t − pre_s\nghi SPS/PPS + khung [k .. hiện tại]\nra evt_*.h264
+state RECORDING_POST : mỗi khung mới từ recorder.c: ghi tiếp
+state EXPORTING : entry / gọi exporter.c\n(phụ đề, HW encode, MP4 + GPX + JSON)
+
+IDLE --> DUMPING_PRE : sự kiện (t)\n/ t_end = t + post_s
+DUMPING_PRE --> RECORDING_POST : đã ghi hết phần đệm
+RECORDING_POST --> RECORDING_POST : sự kiện mới (t')\n/ t_end = t' + post_s (kéo dài)
+RECORDING_POST --> EXPORTING : mốc khung ≥ t_end
+EXPORTING --> IDLE : xuất xong
+EXPORTING --> DUMPING_PRE : sự kiện mới đến trong lúc xuất\n(clip mới)
+
+note right of DUMPING_PRE
+  Phần trước sự kiện bắt đầu tại keyframe
+  nên dài pre_s + tối đa 1 s
+  (keyframe mỗi 30 khung) – đo ở T19.
+end note
+@enduml
