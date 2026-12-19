@@ -1,63 +1,66 @@
 # Smart Dashcam with Event-Triggered Clips
 
-Camera hành trình chạy trên Raspberry Pi 4: ghi hình liên tục, tự lưu clip khi va chạm hoặc phanh gấp.
+An embedded dashcam on the Raspberry Pi 4. It records video continuously and automatically saves a clip when it detects a crash or harsh braking.
 
-Project #6 – môn Hệ thống nhúng đa phương tiện, Đại học Bách khoa Hà Nội.
-Nhóm: **Trần Trung Kiên**, **Dương Văn Kiên**.
+Project #6 – Embedded Multimedia Systems, Hanoi University of Science and Technology (HUST).
+Team: **Trần Trung Kiên**, **Dương Văn Kiên**.
 
-## Chức năng
+## Features
 
-- **Ghi vòng lặp:** 1080p, 30 khung/s, chia đoạn 60 s, tự xóa đoạn cũ khi thẻ nhớ gần đầy.
-- **Phát hiện sự kiện bằng IMU:** va chạm (vận tốc đổi ≥ 8 km/h trong 150 ms) và phanh gấp (≥ 0.45 g trong ≥ 300 ms).
-- **Clip sự kiện:** 15 s trước và 15 s sau sự kiện, xuất MP4 kèm đường đi GPX.
-- **Thông tin trên video:** giờ, tốc độ và tọa độ GPS in lên mọi khung hình.
-- **Clip browser:** trang web để xem trạng thái, xem và tải clip bằng điện thoại hoặc laptop.
+- **Loop recording:** 1080p at 30 fps with hardware H.264 encoding, split into 60-second segments. The oldest segments are deleted when the SD card is nearly full.
+- **IMU-based event detection** at a 100 Hz sampling rate:
+  - Crash: change in velocity (delta-V) ≥ 8 km/h within 150 ms
+  - Harsh braking: longitudinal deceleration ≥ 0.45 g for at least 300 ms
+- **Event clips:** 15 s of pre-event and 15 s of post-event video, exported as MP4 with a GPX track when GPS data is available.
+- **On-screen display (OSD):** time, speed and GPS coordinates are burned into every frame.
+- **Web clip browser:** view device status, play and download clips from a phone or laptop.
 
-## Phần cứng
+## Hardware
 
-Rút điện trước khi cắm dây. Số chân là số vật lý trên Pi.
+Disconnect the power before wiring. Pin numbers are physical pin numbers on the Raspberry Pi 40-pin header.
 
-| Linh kiện | Nối vào Pi |
-|---|---|
-| Camera Module v2 | cổng CAMERA (CSI) |
-| IMU MPU-6050 | VCC→1 (3.3V), SDA→3, SCL→5, GND→9; trục X chỉ về phía trước xe |
-| RTC DS3231 | VCC→17 (3.3V), SDA→16, SCL→18, GND→20 |
-| GPS NEO-6M | VCC→4 (5V), GND→6, TX→10, RX→8; anten hướng lên trời |
-| Quạt 5V | đỏ→2, đen→14 |
+| Component | Interface | Connection to the Raspberry Pi |
+|---|---|---|
+| Camera Module v2 | CSI | CAMERA connector |
+| MPU-6050 IMU | I²C | VCC→1 (3.3 V), SDA→3, SCL→5, GND→9; X-axis points toward the front of the vehicle |
+| DS3231 RTC | I²C (separate software bus) | VCC→17 (3.3 V), SDA→16, SCL→18, GND→20 |
+| NEO-6M GPS receiver | UART | VCC→4 (5 V), GND→6, TX→10, RX→8; antenna faces the sky |
+| 5 V cooling fan | – | red→2, black→14 |
 
-![Sơ đồ nối dây](docs/wiring_fan.png)
+![Wiring diagram](docs/wiring_fan.png)
 
-## Cách chạy
+## Getting started
 
-Cấu hình Pi lần đầu và cài các gói cần thiết: xem [hướng dẫn từng bước](docs/HUONG-DAN-CHAY.md).
+For the first-time Raspberry Pi setup and required packages, see the [step-by-step guide](docs/HUONG-DAN-CHAY.md) (in Vietnamese).
 
 ```bash
-# Trên laptop Linux: biên dịch và chép sang Pi
-PI=pi@<IP của Pi> scripts/deploy.sh
+# On a Linux laptop: cross-compile and deploy to the Raspberry Pi
+PI=pi@<Pi IP address> scripts/deploy.sh
 
-# Trên Pi: chạy chương trình, Ctrl+C để dừng
+# On the Raspberry Pi: run the program, press Ctrl+C to stop
 cd ~/smart-dashcam && ./dashcam
 ```
 
-Giữ hộp đứng yên 2 giây đầu để hiệu chỉnh IMU. Sau đó mở `http://<IP của Pi>:8000` trên thiết bị cùng mạng Wi-Fi.
+Keep the device still for the first 2 seconds while the IMU is calibrated. Then open `http://<Pi IP address>:8000` on a device connected to the same Wi-Fi network.
 
-Video và clip nằm trong `~/dashcam_data/`. Mọi ngưỡng và cài đặt nằm trong `config/dashcam.ini`, sửa xong chỉ cần chạy lại.
-Để demo trong phòng, đặt `demo_mode = 1` (ngưỡng va chạm 5 km/h) và `replay = demo/route_demo.nmea` (GPS mẫu).
+Recordings and event clips are stored in `~/dashcam_data/`. All thresholds and settings are in `config/dashcam.ini`; restart the program to apply changes.
 
-## Cấu trúc thư mục
+For an indoor demo, set `demo_mode = 1` (lowers the crash threshold to 5 km/h) and `replay = demo/route_demo.nmea` (replays a sample GPS log).
 
-| Thư mục | Nội dung |
+## Project structure
+
+| Directory | Contents |
 |---|---|
-| `src/` | chương trình chính viết bằng C |
-| `web/` | giao diện clip browser |
-| `config/` | file cấu hình, dùng chung cho thiết bị và mô hình |
-| `scripts/`, `cmake/`, `systemd/` | cấu hình Pi, biên dịch, triển khai |
-| `models/` | mô hình UML, SystemC/TLM, Simulink/Stateflow và dữ liệu IMU |
-| `demo/` | lộ trình GPS mẫu |
-| `docs/` | [hướng dẫn chạy](docs/HUONG-DAN-CHAY.md), [giải thích hệ thống](docs/GIAI-THICH-HE-THONG.md), hình nối dây |
-| `third_party/` | thư viện inih và Mongoose |
+| `src/` | main program, written in C |
+| `web/` | web clip browser front end |
+| `config/` | configuration file shared by the device and the models |
+| `scripts/`, `cmake/`, `systemd/` | Raspberry Pi setup, cross-compilation and deployment |
+| `models/` | UML, SystemC/TLM and Simulink/Stateflow models, IMU datasets |
+| `demo/` | sample GPS log (NMEA) |
+| `docs/` | [setup guide](docs/HUONG-DAN-CHAY.md) and [system explanation](docs/GIAI-THICH-HE-THONG.md) (in Vietnamese), wiring diagrams |
+| `third_party/` | inih and Mongoose libraries |
 
-## Phân công nhiệm vụ
+## Task assignment
 
 ### Trần Trung Kiên
 
@@ -89,6 +92,6 @@ Video và clip nằm trong `~/dashcam_data/`. Mọi ngưỡng và cài đặt n�
 11. Set up the build and deploy the program to the Raspberry Pi (with Trần Trung Kiên): `CMakeLists.txt`, `scripts/`
 12. Test the complete system outdoors with GPS and harsh braking (with Trần Trung Kiên)
 
-## Giấy phép
+## License
 
-Chương trình dùng Mongoose (GPLv2) nên phát hành theo GPLv2. Thư viện inih dùng giấy phép BSD-3-Clause.
+This program uses Mongoose (GPLv2) and is therefore released under GPLv2. The inih library is licensed under BSD-3-Clause.
