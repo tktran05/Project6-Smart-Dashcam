@@ -198,8 +198,8 @@ Mỗi mẫu (t, ax, ay, az):
 - `exporter_gpx()`: các điểm GPS hợp lệ trong khoảng thời gian clip → file GPX (Google Earth, gpx.studio).
 
 ### 3.10. `gps.c` – GPS NMEA + luồng 1 Hz
-- `gps_open()`: mở `/dev/serial0` chế độ thô 9600 baud (termios); **hoặc** mở file `.nmea` để phát lại (demo
-  trong phòng). Ghi lại NMEA thô vào `data_dir/gps/` (làm file phát lại sau này).
+- `gps_open()`: mở `/dev/serial0` chế độ thô 9600 baud (termios).
+  Ghi lại NMEA thô vào `data_dir/gps/` (để xem lại, tìm lỗi sau chuyến đi).
 - `nmea_checksum_ok()`: XOR các ký tự giữa `$` và `*`, so với 2 chữ số hex.
 - `nmea_parse()`: đọc **RMC** (A/V, vĩ độ, kinh độ, tốc độ knot × 1.852 → km/h) và **GGA** (số vệ tinh).
   Bỏ qua câu sai checksum hoặc quá dài. Chấp nhận `$GP` (NEO-6M) và `$GN`. Tọa độ `ddmm.mmmm` → độ = dd + mm.mmmm/60.
@@ -235,7 +235,7 @@ An toàn: tên đoạn ghi phải đúng mẫu `seg_YYYYmmdd_HHMMSS`; Mongoose c
 ### 3.14. `timeutil.c` – thời gian
 `mono_now()`, `mono_sleep_until()` (ngủ tới mốc tuyệt đối), `sleep_ms()`, `mono_timespec()` và `cond_init_mono()`
 (chờ có hạn theo đồng hồ monotonic, dùng trong `ringbuf.c`, `eventclip.c`), `real_time_str()` (giờ thực theo định dạng),
-`clock_synced()` (đã đồng bộ Internet chưa), `rtc_temperature()` (nhiệt độ DS3231 qua `/sys/class/hwmon`).
+`clock_synced()` (đã đồng bộ Internet chưa), `soc_temperature()` (nhiệt độ chip Pi) và `cpu_percent()` (% CPU).
 
 ### 3.15. `proc.c` – chạy chương trình con
 - `proc_spawn()`: `fork` + `execvp`, nối ống (pipe) stdin/stdout. stdin của con có thể là ống mới, đầu ra của
@@ -265,7 +265,6 @@ An toàn: tên đoạn ghi phải đúng mẫu `seg_YYYYmmdd_HHMMSS`; Mongoose c
 | `scripts/build_on_pi.sh` | biên dịch ngay trên Pi (khi máy tính không phải Linux) |
 | `cmake/toolchain-aarch64.cmake` | báo CMake dùng trình biên dịch ARM 64-bit |
 | `systemd/usb-power-off.service` | tắt bộ điều khiển USB hỏng (đỡ báo lỗi, đỡ hao điện) |
-| `demo/route_demo.nmea` | lộ trình GPS mẫu để demo trong phòng |
 | `third_party/` | inih (đọc ini, BSD), mongoose (web, GPLv2) |
 | `models/` | UML, SystemC (gọi lại `detector.c`), Simulink/Stateflow, dữ liệu IMU |
 

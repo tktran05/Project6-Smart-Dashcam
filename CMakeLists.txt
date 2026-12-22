@@ -31,9 +31,9 @@ add_executable(dashcam
   src/config.c      # đọc config/dashcam.ini
   src/detector.c    # phát hiện va chạm / phanh gấp (dùng chung với mô hình SystemC)
   src/imu.c         # MPU-6050 qua I²C
-  src/gps.c         # GPS NMEA qua UART (hoặc phát lại file log)
+  src/gps.c         # GPS NMEA qua UART
   src/telemetry.c   # nhật ký GPS 1 Hz: giờ, tốc độ, tọa độ
-  src/timeutil.c    # đồng hồ monotonic, giờ thực, nhiệt độ RTC
+  src/timeutil.c    # đồng hồ monotonic, giờ thực, nhiệt độ SoC, % CPU
   src/recorder.c    # rpicam-vid -> ffmpeg segment + bộ đệm vòng
   src/h264.c        # tách luồng H.264 thành khung
   src/ringbuf.c     # bộ đệm vòng 18 s trong RAM

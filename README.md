@@ -45,7 +45,7 @@ Keep the device still for the first 2 seconds while the IMU is calibrated. Then 
 
 Recordings and event clips are stored in `~/dashcam_data/`. All thresholds and settings are in `config/dashcam.ini`; restart the program to apply changes.
 
-For an indoor demo, set `demo_mode = 1` (lowers the crash threshold to 5 km/h) and `replay = demo/route_demo.nmea` (replays a sample GPS log).
+For an indoor demo, set `demo_mode = 1` (lowers the crash threshold to 5 km/h).
 
 ## Project structure
 
@@ -56,7 +56,6 @@ For an indoor demo, set `demo_mode = 1` (lowers the crash threshold to 5 km/h) a
 | `config/` | configuration file shared by the device and the models |
 | `scripts/`, `cmake/`, `systemd/` | Raspberry Pi setup, cross-compilation and deployment |
 | `models/` | UML, SystemC/TLM and Simulink/Stateflow models, IMU datasets |
-| `demo/` | sample GPS log (NMEA) |
 | `docs/` | [setup guide](docs/HUONG-DAN-CHAY.md) and [system explanation](docs/GIAI-THICH-HE-THONG.md) (in Vietnamese), wiring diagrams |
 | `third_party/` | inih and Mongoose libraries |
 
@@ -67,19 +66,18 @@ For an indoor demo, set `demo_mode = 1` (lowers the crash threshold to 5 km/h) a
 1. Develop the IMU driver and read acceleration data continuously: `imu.c`
 2. Design and implement the event detection algorithm for crashes and harsh braking: `detector.c`
 3. Develop the GPS reader and store speed and position data: `gps.c`, `telemetry.c`
-4. Implement the time, speed and GPS overlay on the recorded video: `main.c`, `recorder.c` (overlay part)
-5. Export event clips to MP4 with a GPS track file: `exporter.c`
-6. Build the configuration and time modules shared by the whole program: `config.c`, `timeutil.c`, `dashcam.ini`
-7. Connect and assemble all hardware: camera, IMU, RTC and GPS on the Raspberry Pi
-8. Build the Simulink/Stateflow model of the event detector and tune the thresholds: `models/simulink/`
-9. Test the IMU, event detection and RTC on the device
-10. Integrate all modules into one program and fix bugs (with Dương Văn Kiên): `main.c`, `proc.c`
-11. Set up the build and deploy the program to the Raspberry Pi (with Dương Văn Kiên): `CMakeLists.txt`, `scripts/`
-12. Test the complete system outdoors with GPS and harsh braking (with Dương Văn Kiên)
+4. Export event clips to MP4 with a GPS track file: `exporter.c`
+5. Build the configuration and time modules shared by the whole program: `config.c`, `timeutil.c`, `dashcam.ini`
+6. Connect and assemble all hardware: camera, IMU, RTC and GPS on the Raspberry Pi
+7. Build the Simulink/Stateflow model of the event detector and tune the thresholds: `models/simulink/`
+8. Test the IMU, event detection and RTC on the device
+9. Integrate all modules into one program and fix bugs (with Dương Văn Kiên): `main.c`, `proc.c`
+10. Set up the build and deploy the program to the Raspberry Pi (with Dương Văn Kiên): `CMakeLists.txt`, `scripts/`
+11. Test the complete system outdoors with GPS and harsh braking (with Dương Văn Kiên)
 
 ### Dương Văn Kiên
 
-1. Develop the loop recorder that saves camera video into segment files: `recorder.c`
+1. Develop the loop recorder that saves camera video into segment files, including the time, speed and GPS overlay burned into every frame: `recorder.c`, `main.c` (overlay text)
 2. Develop the H.264 parser that splits the video stream into frames: `h264.c`
 3. Implement the RAM buffer that keeps the latest seconds of video: `ringbuf.c`
 4. Implement the event clip writer that saves video before and after each event: `eventclip.c`

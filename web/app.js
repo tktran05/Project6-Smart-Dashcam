@@ -42,7 +42,6 @@ async function refreshStatus() {
     $("h-post").textContent = s.post_s;
     $("rec-dot").className = "rec" + (s.recording ? " on" : "");
     $("badge-demo").classList.toggle("hidden", !s.demo_mode);
-    $("badge-replay").classList.toggle("hidden", !s.gps_replay);
     $("clock").textContent = s.time.slice(11, 19);
 
     setStat("s-rec", s.recording ? "Đang ghi" : "Dừng", s.recording ? "ok" : "bad",
@@ -54,13 +53,12 @@ async function refreshStatus() {
     else setStat("s-gps", "Chưa định vị", "warn", `${s.gps_sats} vệ tinh`);
     setStat("s-sd", `${s.free_percent.toFixed(0)} % trống`, s.free_percent > 20 ? "ok" : s.free_percent > 10 ? "warn" : "bad",
             `${s.segments} đoạn · ${(s.loop_mb / 1000).toFixed(1)} GB`);
-    setStat("s-clk", s.clock_synced ? "Internet" : "RTC", "ok",
-            s.rtc_temp_c > -50 ? `hộp ${s.rtc_temp_c.toFixed(0)} °C` : "");
+    setStat("s-clk", s.clock_synced ? "Internet" : "RTC", "ok", "");
     const hot = s.cpu_temp_c >= 80, warm = s.cpu_temp_c >= 70;      // Pi 4 tự giảm xung từ 80 °C
     setStat("s-cpu", s.cpu_temp_c > -50 ? `${s.cpu_temp_c.toFixed(0)} °C` : "–", hot ? "bad" : warm ? "warn" : "ok",
             `dùng ${s.cpu_percent.toFixed(0)} % CPU`);
     $("foot").textContent = `Va chạm: ΔV ≥ ${s.crash_dv_kmh} km/h trong 150 ms (EDR, 49 CFR 563) · ` +
-      `Phanh gấp: ≥ 0.45 g trong 300 ms · H.264 ${s.height}p30 · Clip ${s.pre_s} s + ${s.post_s} s`;
+      `Phanh gấp: ≥ 0.35 g trong 300 ms · H.264 ${s.height}p30 · Clip ${s.pre_s} s + ${s.post_s} s`;
   } catch (e) {
     $("rec-dot").className = "rec";
     setStat("s-rec", "Mất kết nối", "bad", "");

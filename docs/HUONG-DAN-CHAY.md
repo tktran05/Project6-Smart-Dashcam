@@ -140,7 +140,7 @@ laptop$ ssh pi@192.168.0.10 exit                 # chỉ lần đầu: gõ "yes"
 laptop$ PI=pi@192.168.0.10 scripts/deploy.sh
 ```
 Script biên dịch lại (nếu có thay đổi) rồi dùng `rsync` chép sang `~/smart-dashcam/` trên Pi: file chạy `dashcam`,
-thư mục `config/`, `web/`, `demo/`, `scripts/`, `systemd/`. `rsync` chỉ chép phần thay đổi nên lần sau rất nhanh.
+thư mục `config/`, `web/`, `scripts/`, `systemd/`. `rsync` chỉ chép phần thay đổi nên lần sau rất nhanh.
 
 Không dùng script cũng được:
 ```bash
@@ -207,7 +207,7 @@ rồi mới rút điện (rút ngang có thể hỏng file đang ghi).
 pi$ ls ~/dashcam_data/loop          # đoạn ghi vòng lặp seg_*.ts (có chữ in sẵn)
 pi$ ls ~/dashcam_data/events        # clip sự kiện evt_*.mp4 + .gpx + .json
 pi$ cat ~/dashcam_data/events.log   # mỗi sự kiện 1 dòng: giờ, loại, đỉnh g, ΔV
-pi$ ls ~/dashcam_data/gps           # log NMEA thô (dùng để phát lại khi demo)
+pi$ ls ~/dashcam_data/gps           # log NMEA thô (để xem lại, tìm lỗi)
 ```
 
 ---
@@ -230,7 +230,6 @@ http://192.168.0.10:8000
 | Va chạm (trong phòng) | đặt `demo_mode = 1` trong `config/dashcam.ini`, chạy lại, **lắc mạnh / đập** hộp | `>>> SỰ KIỆN crash`, 16 s sau có clip trên web |
 | Phanh gấp (ngoài trời) | `demo_mode = 0`, ngồi xe, chạy ~20–30 km/h rồi **phanh gấp an toàn** | `>>> SỰ KIỆN brake` |
 | Không báo nhầm | đi bình thường, qua gờ giảm tốc | không có sự kiện |
-| Demo GPS trong phòng | `[gps] replay = demo/route_demo.nmea` | web và video có tốc độ, tọa độ (lộ trình mẫu) |
 
 Sửa `config/dashcam.ini` **không cần biên dịch lại** – chỉ cần Ctrl+C rồi chạy lại `./dashcam`.
 Muốn sửa trên Pi: `nano config/dashcam.ini` (Ctrl+O, Enter để lưu; Ctrl+X để thoát).

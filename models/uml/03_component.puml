@@ -20,7 +20,7 @@ package "Tiến trình dashcam (C11, pthread)" {
   component "ringbuf.c\n18 s khung trong RAM (pre + 3 s)" as RB <<done>>
   component "eventclip.c\nghi phần đệm + 15 s sau" as EC <<done>>
   component "storage.c\nxoay vòng FIFO segment" as STO <<done>>
-  component "gps.c\nNMEA → vị trí, tốc độ (+ phát lại log)" as GPS <<done>>
+  component "gps.c\nNMEA → vị trí, tốc độ" as GPS <<done>>
   component "telemetry.c\n1 Hz: giờ, km/h, tọa độ, đỉnh g" as TEL <<done>>
   component "exporter.c\nphụ đề ASS → MP4 (HW) + GPX + JSON" as EXP <<done>>
   component "web.c (Mongoose)\n/api/*, file MP4 (Range)" as WEB <<done>>

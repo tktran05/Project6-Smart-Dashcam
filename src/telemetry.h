@@ -12,17 +12,17 @@
 #define TELEM_MAX 600
 
 typedef struct {
-    double t_mono;
-    time_t real;
-    int gps_valid;
-    double lat, lon, speed_kmh;
-} telem_t;
+    double t_mono; //mốc thời gian (s) để đồng bộ với bản ghi video và IMU
+    time_t real; //giờ thực để ghi vào GPX          
+    int gps_valid; //=1 -> fix
+    double lat, lon, speed_kmh; //lat = vĩ độ thập phân, bắc là + / lon = kinh độ, đông là + / tốc độ (knot x 1852);
+} telem_t; //ghi lại 1 lần đo GPS
 
 typedef struct {
     telem_t rec[TELEM_MAX];
     int head, count;
     pthread_mutex_t lock;
-} telemetry_t;
+} telemetry_t; //mảng 600 lần đo -> ring buffer
 
 void telemetry_init(telemetry_t *t);
 void telemetry_add(telemetry_t *t, const telem_t *r);                                 /* luồng GPS, mỗi giây */
